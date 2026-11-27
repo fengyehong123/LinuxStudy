@@ -1,0 +1,39 @@
+;=================================================================================
+; 服务器地址
+HOSTADDR = 'ec2-35-77-64-160.ap-northeast-1.compute.amazonaws.com'
+; 服务器用户名
+USERNAME = 'ec2-user'
+; 端口号
+PORT = 22
+; 私钥全路径
+priatekey_script_full_path = 'D:/97-key/ssh-connect.pem'
+;=================================================================================
+
+; 拼接配置文件的路径
+call join_ini_config_full_path
+
+; --------------------------------
+; ⏹构造连接服务器的字符串
+; 在连接的时候
+;   1. /F → 表示读取连接配置文件
+;   2. 指定用户名
+;   3. 指定密钥的路径
+; --------------------------------
+sprintf2 connect_server_cmd '/F=%s %s:%d /ssh /auth=publickey /user=%s /keyfile=%s' ini_config_full_path HOSTADDR PORT USERNAME priatekey_script_full_path
+
+; 连接服务器
+connect connect_server_cmd 
+wait '$'
+
+; 结束当前ttl脚本
+end
+
+; 创建临时路径的函数
+:join_ini_config_full_path
+    ; 获取当前ttl脚本所在文件夹路径
+    getdir ttl_folder_path
+    ; 初始化配置文件的名称
+    ini_file_name = 'TERATERM.INI'
+    ; 拼接配置文件所在的全路径
+    sprintf2 ini_config_full_path '%s\%s' ttl_folder_path ini_file_name
+return
